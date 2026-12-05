@@ -6,57 +6,47 @@ class BreathingActivity : Activity
 {
     public BreathingActivity()
         : base("Breathing Activity",
-            "Relax and focus on your breathing. Watch the tree grow as you breathe in "
-            + "and gently settle as you breathe out.")
+               "Relax your body and focus on your breathing. Follow the instructions on screen.")
     {
     }
 
-    protected override void DoActivity()
+    protected override void PerformActivity()
     {
-        Stopwatch session = Stopwatch.StartNew();
-        int cycle = 0;
+        int totalSeconds = Duration * 60;
+        Stopwatch timer = Stopwatch.StartNew();
+        int cycle = 1;
 
-        while (session.Elapsed.TotalSeconds < _duration)
+        while (timer.Elapsed.TotalSeconds < totalSeconds)
         {
-            double remaining = _duration - session.Elapsed.TotalSeconds;
-            if (remaining <= 0) break;
+            Console.WriteLine($"\nBreathing cycle {cycle}");
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Breathe IN slowly...");
+            Console.ResetColor();
+            CountBreath(4, totalSeconds, timer);
 
-            int phaseSeconds = Math.Min(4, (int)Math.Ceiling(remaining));
-            Console.WriteLine("\nBreathe in slowly...");
-            AnimateTree(cycle++, true, phaseSeconds, session);
+            if (timer.Elapsed.TotalSeconds >= totalSeconds)
+                break;
 
-            remaining = _duration - session.Elapsed.TotalSeconds;
-            if (remaining <= 0) break;
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("Breathe OUT slowly...");
+            Console.ResetColor();
+            CountBreath(4, totalSeconds, timer);
 
-            phaseSeconds = Math.Min(4, (int)Math.Ceiling(remaining));
-            Console.WriteLine("\nBreathe out gently...");
-            AnimateTree(cycle++, false, phaseSeconds, session);
+            int elapsed = Math.Min((int)timer.Elapsed.TotalSeconds, totalSeconds);
+            ShowProgressBar(elapsed, totalSeconds);
+            cycle++;
         }
+
+        Console.WriteLine("\nBreathing exercise complete.");
     }
 
-    private void AnimateTree(int cycle, bool growing, int phaseSeconds, Stopwatch session)
+    private void CountBreath(int seconds, int totalSeconds, Stopwatch timer)
     {
-        string[] treeFrames =
+        for (int i = seconds; i > 0 && timer.Elapsed.TotalSeconds < totalSeconds; i--)
         {
-            "       *       \n      /|\\      \n       |       \n      / \\      ",
-            "      ***      \n     /|||\\     \n       ||      \n      /  \\     ",
-            "     *****     \n    /|||||\\    \n      |||      \n     /   \\    ",
-            "    *******    \n   /|||||||\\   \n      |||      \n     /   \\    "
-        };
-
-        int frameCount = growing ? treeFrames.Length : treeFrames.Length;
-        Stopwatch phase = Stopwatch.StartNew();
-        int frame = 0;
-
-        while (phase.Elapsed.TotalSeconds < phaseSeconds
-            && session.Elapsed.TotalSeconds < _duration)
-        {
-            int selected = growing ? frame % frameCount : (frameCount - 1 - frame % frameCount);
-            Console.WriteLine(treeFrames[selected]);
-            Console.WriteLine($"Breathing cycle {cycle + 1}");
-            Thread.Sleep(750);
-            Console.Write("\r                              \r");
-            frame++;
+            Console.Write(i + " ");
+            Thread.Sleep(1000);
         }
+        Console.WriteLine();
     }
 }

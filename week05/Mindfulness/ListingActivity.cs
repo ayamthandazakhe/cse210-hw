@@ -1,81 +1,58 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Text;
-using System.Threading;
 
 class ListingActivity : Activity
 {
-    private List<string> _prompts;
+    private readonly List<string> _prompts = new List<string>
+    {
+        "Who are people that you appreciate?",
+        "What are you grateful for in your life?",
+        "Who has made a positive difference in your week?",
+        "What are some things you are good at?",
+        "What small things make your day better?",
+        "What are some goals you have achieved?"
+    };
+
+    private readonly Random _random = new Random();
 
     public ListingActivity()
         : base("Listing Activity",
-            "Reflect on the good things in your life. List as many responses as you can to the prompt.")
+               "List as many answers as you can. Do not overthink your answers.")
     {
-        _prompts = new List<string>
-        {
-            "Who are people that you appreciate?",
-            "What are things that make you happy?",
-            "Who are people that you have helped?",
-            "What are things you are grateful for?",
-            "Who are people that have taught you something valuable?",
-            "What are positive qualities you possess?",
-            "What are things that make you feel peaceful?",
-            "Who are people that have encouraged you?",
-            "What are things you have accomplished?",
-            "What are ways you can serve others?"
-        };
     }
 
-    protected override void DoActivity()
+    protected override void PerformActivity()
     {
-        Console.WriteLine("\nPrompt: " + _prompts[Random.Shared.Next(_prompts.Count)]);
-        Console.WriteLine("\nStarting in:");
-        Countdown(5);
-        Console.WriteLine("\nType a response and press Enter. The timer will stop input when time is up.\n");
+        string prompt = _prompts[_random.Next(_prompts.Count)];
+        Console.WriteLine($"\nLIST PROMPT: {prompt}");
+        Console.WriteLine("You will have a short preparation countdown.");
+        ShowCountdown(5);
 
-        Stopwatch timer = Stopwatch.StartNew();
+        Console.WriteLine("\nStart listing! Type one answer and press Enter.");
+        Console.WriteLine("Press Enter on an empty line when you are finished.");
         int count = 0;
-        StringBuilder entry = new StringBuilder();
+        Stopwatch timer = Stopwatch.StartNew();
+        int totalSeconds = Duration * 60;
 
-        while (timer.Elapsed.TotalSeconds < _duration)
+        while (timer.Elapsed.TotalSeconds < totalSeconds)
         {
-            if (Console.KeyAvailable)
-            {
-                ConsoleKeyInfo key = Console.ReadKey(true);
+            double remaining = totalSeconds - timer.Elapsed.TotalSeconds;
+            Console.Write($"Answer {count + 1} (about {Math.Max(0, (int)remaining)} seconds left): ");
+            string answer = Console.ReadLine() ?? "";
 
-                if (key.Key == ConsoleKey.Enter)
-                {
-                    if (entry.Length > 0)
-                    {
-                        count++;
-                        entry.Clear();
-                        Console.WriteLine();
-                    }
-                }
-                else if (key.Key == ConsoleKey.Backspace)
-                {
-                    if (entry.Length > 0)
-                    {
-                        entry.Remove(entry.Length - 1, 1);
-                        Console.Write("\b \b");
-                    }
-                }
-                else if (!char.IsControl(key.KeyChar))
-                {
-                    entry.Append(key.KeyChar);
-                    Console.Write(key.KeyChar);
-                }
-            }
-            else
+            if (string.IsNullOrWhiteSpace(answer))
             {
-                Thread.Sleep(40);
+                if (count > 0)
+                    break;
+
+                Console.WriteLine("Try entering at least one answer.");
+                continue;
             }
+
+            count++;
         }
 
-        if (entry.Length > 0)
-            count++;
-
-        Console.WriteLine("\n\nTime is up! You listed " + count + " item(s).");
+        Console.WriteLine($"\nYou listed {count} item(s). Every answer is a step toward awareness.");
     }
 }

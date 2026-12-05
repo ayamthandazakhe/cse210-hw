@@ -3,33 +3,52 @@ using System.Collections.Generic;
 
 class GratitudeActivity : Activity
 {
-    private List<string> _prompts;
+    private readonly List<string> _ideas = new List<string>
+    {
+        "A person who makes you feel supported",
+        "A skill or talent you are happy to have",
+        "A place where you feel peaceful",
+        "A lesson you learned from a difficult day",
+        "A simple thing that brought you joy"
+    };
 
     public GratitudeActivity()
         : base("Gratitude Activity",
-            "Slow down and recognize the blessings, people, and moments you are grateful for. "
-            + "Write or think about your answers with care.")
+               "Notice the good things in your life, including the small things that are easy to overlook.")
     {
-        _prompts = new List<string>
-        {
-            "Name a small thing that made you smile recently.",
-            "What is something about your home that you appreciate?",
-            "Who has encouraged you, and what did they do?",
-            "What ability or talent are you grateful to have?",
-            "What lesson from a difficult experience are you grateful for?",
-            "What is something in nature that you enjoy?",
-            "What is a memory that brings you comfort?",
-            "What opportunity are you grateful for today?"
-        };
     }
 
-    protected override void DoActivity()
+    protected override void PerformActivity()
     {
-        Console.WriteLine("\nChoose a prompt and reflect:");
-        string prompt = _prompts[Random.Shared.Next(_prompts.Count)];
-        Console.WriteLine("\n--- " + prompt + " ---");
-        Console.WriteLine("\nTake time to think, or write your response in a journal.");
-        ShowPauseAnimation(_duration);
-        Console.WriteLine("\nThank you for taking time to notice what you are grateful for.");
+        Console.WriteLine("\nA few ideas to get you started:");
+        foreach (string idea in _ideas)
+        {
+            Console.WriteLine("- " + idea);
+        }
+
+        Console.WriteLine("\nWrite down three things you appreciate today.");
+        List<string> gratitudeItems = new List<string>();
+
+        for (int i = 1; i <= 3; i++)
+        {
+            Console.Write($"Gratitude {i}: ");
+            string answer = Console.ReadLine() ?? "";
+
+            while (string.IsNullOrWhiteSpace(answer))
+            {
+                Console.Write("Please enter something you appreciate: ");
+                answer = Console.ReadLine() ?? "";
+            }
+
+            gratitudeItems.Add(answer.Trim());
+        }
+
+        Console.WriteLine("\nYour gratitude reminders:");
+        for (int i = 0; i < gratitudeItems.Count; i++)
+        {
+            Console.WriteLine($"{i + 1}. {gratitudeItems[i]}");
+        }
+
+        Console.WriteLine("\nCarry one of these thoughts into the rest of your day.");
     }
 }
